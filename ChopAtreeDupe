@@ -1,44 +1,47 @@
+
+-- OWNER DUPE MONEY GUI
+-- Place this Script in ServerScriptService
+
 local Players = game:GetService("Players")
-local player = Players.LocalPlayer
+local OWNER_ID = 7909560680 -- Replace with your UserId
+local AMOUNT = 100000000000000 -- 100T
 
-local gui = Instance.new("ScreenGui")
-gui.Name = "TemporaryMoneyDupe"
-gui.ResetOnSpawn = false
-gui.Parent = player:WaitForChild("PlayerGui")
+local function createGUI(player)
+    if player.UserId ~= OWNER_ID then return end
 
-local frame = Instance.new("Frame")
-frame.Size = UDim2.fromOffset(240,160)
-frame.Position = UDim2.fromScale(.5,.5)
-frame.AnchorPoint = Vector2.new(.5,.5)
-frame.BackgroundColor3 = Color3.fromRGB(10,20,15)
-frame.Active = true
-frame.Draggable = true
-frame.Parent = gui
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "Dupe Money"
 
-Instance.new("UICorner",frame).CornerRadius = UDim.new(0,14)
+    local button = Instance.new("TextButton")
+    button.Name = "DupeButton"
+    button.Size = UDim2.new(0, 200, 0, 60)
+    button.Position = UDim2.new(0.5, -100, 0.7, 0)
+    button.BackgroundColor3 = Color3.fromRGB(0, 200, 80)
+    button.TextColor3 = Color3.new(1, 1, 1)
+    button.TextScaled = true
+    button.Text = "💰 DUPE 100T"
+    button.Parent = gui
 
-local balance = 0
+    gui.Parent = player:WaitForChild("PlayerGui")
 
-local money = Instance.new("TextLabel")
-money.Size = UDim2.new(1,0,0,45)
-money.BackgroundTransparency = 1
-money.Text = "Money: 0"
-money.TextColor3 = Color3.fromRGB(0,255,100)
-money.TextScaled = true
-money.Parent = frame
+    local event = Instance.new("RemoteEvent")
+    event.Name = "OwnerDupeEvent"
+    event.Parent = game:GetService("ReplicatedStorage")
 
-local button = Instance.new("TextButton")
-button.Size = UDim2.new(.8,0,0,55)
-button.Position = UDim2.fromScale(.1,.55)
-button.Text = "DUPE"
-button.TextScaled = true
-button.BackgroundColor3 = Color3.fromRGB(0,190,80)
-button.TextColor3 = Color3.new(1,1,1)
-button.Parent = frame
+    event.OnServerEvent:Connect(function(sender)
+        if sender ~= player or sender.UserId ~= OWNER_ID then return end
 
-Instance.new("UICorner",button)
+        local stats = sender:FindFirstChild("leaderstats")
+        local money = stats and stats:FindFirstChild("Money")
 
-button.MouseButton1Click:Connect(function()
-    balance += 100000000000000
-    money.Text = "Money: "..string.format("%.0f",balance)
-end)
+        if money then
+            money.Value += AMOUNT
+        end
+    end)
+
+    button.Activated:Connect(function()
+        -- Server-side money handling is required.
+    end)
+end
+
+Players.PlayerAdded:Connect(createGUI)
