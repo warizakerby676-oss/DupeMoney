@@ -1,0 +1,44 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "TemporaryMoneyDupe"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.fromOffset(240,160)
+frame.Position = UDim2.fromScale(.5,.5)
+frame.AnchorPoint = Vector2.new(.5,.5)
+frame.BackgroundColor3 = Color3.fromRGB(10,20,15)
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+Instance.new("UICorner",frame).CornerRadius = UDim.new(0,14)
+
+local balance = 0
+
+local money = Instance.new("TextLabel")
+money.Size = UDim2.new(1,0,0,45)
+money.BackgroundTransparency = 1
+money.Text = "Money: 0"
+money.TextColor3 = Color3.fromRGB(0,255,100)
+money.TextScaled = true
+money.Parent = frame
+
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(.8,0,0,55)
+button.Position = UDim2.fromScale(.1,.55)
+button.Text = "DUPE"
+button.TextScaled = true
+button.BackgroundColor3 = Color3.fromRGB(0,190,80)
+button.TextColor3 = Color3.new(1,1,1)
+button.Parent = frame
+
+Instance.new("UICorner",button)
+
+button.MouseButton1Click:Connect(function()
+    balance += 100000000000000
+    money.Text = "Money: "..string.format("%.0f",balance)
+end)
